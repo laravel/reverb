@@ -59,6 +59,13 @@ it('only returns occupied channels', function () {
     expect($response->getBody()->getContents())->toBe('{"channels":{"test-channel-two":{}}}');
 });
 
+it('returns an empty object when no channels are occupied', function () {
+    $response = await($this->signedRequest('channels'));
+
+    expect($response->getStatusCode())->toBe(200);
+    expect($response->getBody()->getContents())->toBe('{"channels":{}}');
+});
+
 it('can send the content-length header', function () {
     subscribe('test-channel-one');
     subscribe('presence-test-channel-two');
@@ -118,6 +125,15 @@ it('only gathers occupied channels', function () {
 
     expect($response->getStatusCode())->toBe(200);
     expect($response->getBody()->getContents())->toBe('{"channels":{"test-channel-two":{}}}');
+});
+
+it('gathers an empty object when no channels are occupied', function () {
+    $this->usingRedis();
+
+    $response = await($this->signedRequest('channels'));
+
+    expect($response->getStatusCode())->toBe(200);
+    expect($response->getBody()->getContents())->toBe('{"channels":{}}');
 });
 
 it('can send the content-length header when gathering results', function () {
