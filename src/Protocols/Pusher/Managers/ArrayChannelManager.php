@@ -126,8 +126,8 @@ class ArrayChannelManager implements ChannelManagerInterface
      */
     public function unsubscribeFromAll(Connection $connection): void
     {
-        foreach ($this->channels() as $channel) {
-            $channel->unsubscribe($connection);
+        foreach ($connection->channels() as $channel) {
+            $this->find($channel)?->unsubscribe($connection);
         }
     }
 
