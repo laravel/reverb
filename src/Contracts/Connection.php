@@ -140,6 +140,16 @@ abstract class Connection
     }
 
     /**
+     * Get the names of the channels the connection is subscribed to.
+     *
+     * @return array<int, string>
+     */
+    public function channels(): array
+    {
+        return array_map(strval(...), array_keys($this->channels));
+    }
+
+    /**
      * Determine whether the connection may subscribe to the given channel without exceeding its channel limit.
      */
     public function canSubscribeTo(string $channel): bool
