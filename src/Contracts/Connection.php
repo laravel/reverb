@@ -124,6 +124,16 @@ abstract class Connection
     }
 
     /**
+     * Get the names of the channels the connection is subscribed to.
+     *
+     * @return array<int, string>
+     */
+    public function channels(): array
+    {
+        return array_map(strval(...), array_keys($this->channels));
+    }
+
+    /**
      * Record that the connection subscribed to the given channel.
      */
     public function addChannel(string $channel): void
@@ -137,16 +147,6 @@ abstract class Connection
     public function removeChannel(string $channel): void
     {
         unset($this->channels[$channel]);
-    }
-
-    /**
-     * Get the names of the channels the connection is subscribed to.
-     *
-     * @return array<int, string>
-     */
-    public function channels(): array
-    {
-        return array_map(strval(...), array_keys($this->channels));
     }
 
     /**
