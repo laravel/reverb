@@ -1,6 +1,20 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/reverb/compare/v1.14.0...main)
+## [Unreleased](https://github.com/laravel/reverb/compare/v1.15.0...main)
+
+## [v1.15.0](https://github.com/laravel/reverb/compare/v1.14.0...v1.15.0) - 2026-12-08
+
+### What's Changed
+
+* Return JSON object for empty channels list by [@mkantautas](https://github.com/mkantautas) in https://github.com/laravel/reverb/pull/426
+* [1.x] Unsubscribe connections only from their own channels by [@JoseHenriqueSiqueira](https://github.com/JoseHenriqueSiqueira) in https://github.com/laravel/reverb/pull/427
+
+### New Contributors
+
+* [@mkantautas](https://github.com/mkantautas) made their first contribution in https://github.com/laravel/reverb/pull/426
+* [@JoseHenriqueSiqueira](https://github.com/JoseHenriqueSiqueira) made their first contribution in https://github.com/laravel/reverb/pull/427
+
+**Full Changelog**: https://github.com/laravel/reverb/compare/v1.14.0...v1.15.0
 
 ## [v1.14.0](https://github.com/laravel/reverb/compare/v1.13.0...v1.14.0) - 2026-11-16
 
