@@ -17,7 +17,7 @@ $loop = Loop::get();
 $socket = new SocketServer('0.0.0.0:8080', [], $loop);
 $router = new Router(new UrlMatcher(routes(), new RequestContext));
 
-$server = new Server($socket, $router, $loop);
+$server = new Server($socket, $router, 10_000, $loop);
 
 echo "Server running at 0.0.0.0:8080\n";
 
