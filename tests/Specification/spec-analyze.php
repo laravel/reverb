@@ -17,6 +17,12 @@ if (! file_exists($file = __DIR__.'/reports/index.json')) {
 $results = file_get_contents($file);
 $results = Arr::first(json_decode($results, true));
 
+if (empty($results)) {
+    echo 'No test results found.'.PHP_EOL;
+
+    exit(1);
+}
+
 foreach ($results as $name => $result) {
     if ($result['behavior'] === 'INFORMATIONAL') {
         continue;
