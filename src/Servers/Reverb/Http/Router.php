@@ -59,7 +59,7 @@ class Router
 
         $controller = $this->controller($route);
 
-        if ($this->isWebSocketRequest($request)) {
+        if ($this->expectsWebSocketConnection($controller)) {
             if (! $wsConnection = $this->attemptUpgrade($request, $connection)) {
                 return null;
             }
@@ -92,11 +92,11 @@ class Router
     }
 
     /**
-     * Determine whether the request is for a WebSocket connection.
+     * Determine whether the controller expects a WebSocket connection.
      */
-    protected function isWebSocketRequest(RequestInterface $request): bool
+    protected function expectsWebSocketConnection(callable $controller): bool
     {
-        return $request->getHeader('Upgrade')[0] ?? null === 'websocket';
+        return collect($this->parameters($controller))->contains('type', ReverbConnection::class);
     }
 
     /**

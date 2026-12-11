@@ -739,3 +739,27 @@ it('rejects a handshake requesting an unsupported websocket version', function (
         ])
     );
 })->throws(ResponseException::class, exceptionCode: 426);
+
+it('requires an upgrade for requests to the websocket route', function () {
+    try {
+        await((new Browser($this->loop))->withTimeout(5)->get('http://0.0.0.0:8080/app/reverb-key'));
+    } catch (ResponseException $e) {
+        expect($e->getCode())->toBe(426);
+        expect($e->getResponse()->getHeaderLine('Upgrade'))->toBe('websocket');
+
+        return;
+    }
+
+    $this->fail('Expected the request to be rejected.');
+});
+
+it('ignores the upgrade header on http routes', function () {
+    $response = await((new Browser($this->loop))->withTimeout(5)->get('http://0.0.0.0:8080/up', [
+        'Connection' => 'Upgrade',
+        'Upgrade' => 'websocket',
+        'Sec-WebSocket-Key' => 'dGhlIHNhbXBsZSBub25jZQ==',
+        'Sec-WebSocket-Version' => '13',
+    ]));
+
+    expect($response->getStatusCode())->toBe(200);
+});
