@@ -69,6 +69,57 @@ it('can forward an unauthenticated client message on public channel', function (
     }
 });
 
+it('does not include a client supplied user id when forwarding on a public channel', function () {
+    channels()->findOrCreate('test-channel');
+
+    $connectionOne = collect(factory(data: ['user_id' => 'spoofed']))->first();
+    $connectionTwo = collect(factory())->first();
+
+    $this->channelConnectionManager->expects('find')->returns($connectionOne);
+    $this->channelConnectionManager->expects('all')->returns([$connectionOne, $connectionTwo]);
+
+    ClientEvent::handle(
+        $connectionOne->connection(), [
+            'event' => 'client-test-message',
+            'channel' => 'test-channel',
+            'data' => ['foo' => 'bar'],
+        ]
+    );
+
+    $connectionOne->connection()->assertNothingReceived();
+    $connectionTwo->connection()->assertReceived([
+        'event' => 'client-test-message',
+        'channel' => 'test-channel',
+        'data' => ['foo' => 'bar'],
+    ]);
+});
+
+it('includes the verified user id when forwarding on a presence channel', function () {
+    channels()->findOrCreate('presence-test-channel');
+
+    $connectionOne = collect(factory(data: ['user_info' => ['name' => 'Joe'], 'user_id' => '1']))->first();
+    $connectionTwo = collect(factory(data: ['user_info' => ['name' => 'Joe'], 'user_id' => '2']))->first();
+
+    $this->channelConnectionManager->expects('find')->returns($connectionOne);
+    $this->channelConnectionManager->expects('all')->returns([$connectionOne, $connectionTwo]);
+
+    ClientEvent::handle(
+        $connectionOne->connection(), [
+            'event' => 'client-test-message',
+            'channel' => 'presence-test-channel',
+            'data' => ['foo' => 'bar'],
+        ]
+    );
+
+    $connectionOne->connection()->assertNothingReceived();
+    $connectionTwo->connection()->assertReceived([
+        'event' => 'client-test-message',
+        'channel' => 'presence-test-channel',
+        'data' => ['foo' => 'bar'],
+        'user_id' => '1',
+    ]);
+});
+
 it('does not forward unauthenticated client message when in members mode', function () {
     channels()->findOrCreate('private-test-channel');
 

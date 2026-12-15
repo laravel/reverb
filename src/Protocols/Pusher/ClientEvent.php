@@ -69,7 +69,8 @@ class ClientEvent
                 'data' => $event['data'] ?? null,
             ];
 
-            if ($userId = $channelConnection->data('user_id')) {
+            // Public channels are unauthenticated, so any user ID supplied there is untrusted...
+            if (Str::startsWith($event['channel'], ['private', 'presence']) && $userId = $channelConnection->data('user_id')) {
                 // Because public channels allow unauthenticated users, we may not have a user ID...
                 $rebroadcastEvent['user_id'] = $userId;
             }
