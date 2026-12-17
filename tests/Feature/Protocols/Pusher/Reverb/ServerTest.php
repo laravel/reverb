@@ -739,3 +739,7 @@ it('rejects a handshake requesting an unsupported websocket version', function (
         ])
     );
 })->throws(ResponseException::class, exceptionCode: 426);
+
+it('requires an upgrade for a plain request to the websocket route', function () {
+    await((new Browser($this->loop))->withTimeout(5)->get('http://0.0.0.0:8080/app/reverb-key'));
+})->throws(ResponseException::class, exceptionCode: 426);
