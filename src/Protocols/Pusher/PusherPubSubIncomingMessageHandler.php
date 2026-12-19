@@ -19,7 +19,9 @@ class PusherPubSubIncomingMessageHandler implements PubSubIncomingMessageHandler
 
         $this->processEventListeners($event);
 
-        $application = unserialize($event['application'] ?? null, ['allowed_classes' => [Application::class]]);
+        $application = isset($event['application'])
+            ? unserialize($event['application'], ['allowed_classes' => [Application::class]])
+            : null;
 
         $except = isset($event['socket_id']) ?
             app(ChannelManager::class)->for($application)->findConnection($event['socket_id'])
