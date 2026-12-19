@@ -3,6 +3,7 @@
 namespace Laravel\Reverb\Jobs;
 
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Support\Str;
 use Laravel\Reverb\Contracts\ApplicationProvider;
 use Laravel\Reverb\Contracts\Connection;
 use Laravel\Reverb\Events\ConnectionPruned;
@@ -59,7 +60,7 @@ class PruneStaleConnections
     }
 
     /**
-     * Find the channel connection for the given connection, preferring one with user data.
+     * Find the channel connection for the given connection, preferring one with verified user data.
      */
     protected function channelConnection(ChannelManager $manager, Connection $connection): ChannelConnection
     {
@@ -68,7 +69,8 @@ class PruneStaleConnections
         foreach ($connection->channels() as $channel) {
             $channelConnection = $manager->find($channel)?->find($connection);
 
-            if ($channelConnection?->data('user_id') !== null) {
+            // Public channels do not verify the user data sent by the client...
+            if (Str::startsWith($channel, ['private-', 'presence-']) && $channelConnection?->data('user_id') !== null) {
                 return $channelConnection;
             }
 

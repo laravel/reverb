@@ -71,3 +71,22 @@ it('only reads the channels a stale connection is subscribed to', function () {
 
     Event::assertDispatched(ConnectionPruned::class, fn ($event) => $event->connection->data('user_id') === 1);
 });
+
+it('prefers the verified user over the user data of a public channel', function () {
+    Event::fake([ConnectionPruned::class]);
+
+    $connection = new FakeConnection;
+    $connection->setLastSeenAt(time() - 60 * 10);
+    $connection->setHasBeenPinged();
+    app(ConnectionRegistry::class)->add($connection);
+
+    $data = json_encode(['user_id' => 1]);
+
+    $channels = app(ChannelManager::class)->for($connection->app());
+    $channels->findOrCreate('test-channel')->subscribe($connection, null, json_encode(['user_id' => 2]));
+    $channels->findOrCreate('presence-test-channel')->subscribe($connection, validAuth($connection->id(), 'presence-test-channel', $data), $data);
+
+    (new PruneStaleConnections)->handle(app(ChannelManager::class));
+
+    Event::assertDispatched(ConnectionPruned::class, fn ($event) => $event->connection->data('user_id') === 1);
+});
