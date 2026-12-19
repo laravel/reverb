@@ -4,6 +4,7 @@ namespace Laravel\Reverb\Jobs;
 
 use Illuminate\Foundation\Bus\Dispatchable;
 use Laravel\Reverb\Contracts\ApplicationProvider;
+use Laravel\Reverb\Contracts\Connection;
 use Laravel\Reverb\Events\ConnectionPruned;
 use Laravel\Reverb\Loggers\Log;
 use Laravel\Reverb\Protocols\Pusher\Channels\ChannelConnection;
@@ -44,7 +45,7 @@ class PruneStaleConnections
                     $manager = $channels->for($connection->app());
 
                     // Keep the subscriber data, such as the presence user, for event listeners...
-                    $channelConnection = $manager->connections()[$connection->id()] ?? new ChannelConnection($connection);
+                    $channelConnection = $this->channelConnection($manager, $connection);
 
                     $manager->unsubscribeFromAll($connection);
 
@@ -55,5 +56,25 @@ class PruneStaleConnections
                     ConnectionPruned::dispatch($channelConnection);
                 }
             });
+    }
+
+    /**
+     * Find the channel connection for the given connection, preferring one with user data.
+     */
+    protected function channelConnection(ChannelManager $manager, Connection $connection): ChannelConnection
+    {
+        $found = null;
+
+        foreach ($connection->channels() as $channel) {
+            $channelConnection = $manager->find($channel)?->find($connection);
+
+            if ($channelConnection?->data('user_id') !== null) {
+                return $channelConnection;
+            }
+
+            $found ??= $channelConnection;
+        }
+
+        return $found ?? new ChannelConnection($connection);
     }
 }
