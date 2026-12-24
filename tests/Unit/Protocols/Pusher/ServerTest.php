@@ -574,6 +574,58 @@ it('terminates the connection when rate limit is exceeded and configured to term
     expect($connection->wasTerminated)->toBeTrue();
 });
 
+it('releases the rate limiter when the connection closes', function () {
+    $this->app['config']->set('reverb.apps.apps.0.rate_limiting', [
+        'enabled' => true,
+        'max_attempts' => 3,
+        'decay_seconds' => 10,
+    ]);
+
+    $server = $this->server;
+    $server->open($connection = new FakeConnection);
+    $server->message(
+        $connection,
+        json_encode([
+            'event' => 'pusher:subscribe',
+            'data' => ['channel' => 'test-channel'],
+        ])
+    );
+
+    $limiters = fn () => count($this->rateLimiters);
+
+    expect($limiters->call($server))->toBe(1);
+
+    $server->close($connection);
+    unset($connection);
+    gc_collect_cycles();
+
+    expect($limiters->call($server))->toBe(0);
+});
+
+it('keeps limiting messages received after the connection closes', function () {
+    $this->app['config']->set('reverb.apps.apps.0.rate_limiting', [
+        'enabled' => true,
+        'max_attempts' => 1,
+        'decay_seconds' => 10,
+    ]);
+
+    $this->server->open($connection = new FakeConnection);
+
+    $subscribe = fn (string $channel) => $this->server->message(
+        $connection,
+        json_encode([
+            'event' => 'pusher:subscribe',
+            'data' => ['channel' => $channel],
+        ])
+    );
+
+    $subscribe('test-channel');
+    $this->server->close($connection);
+    $subscribe('test-channel-2');
+
+    expect(channels()->find('test-channel-2'))->toBeNull();
+});
+
 it('allows unlimited messages when no rate limit is configured', function () {
     $this->server->open($connection = new FakeConnection);
 
