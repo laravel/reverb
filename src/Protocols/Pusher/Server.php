@@ -3,7 +3,9 @@
 namespace Laravel\Reverb\Protocols\Pusher;
 
 use Exception;
+use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Cache\Repository;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Laravel\Reverb\Contracts\Connection;
@@ -17,15 +19,23 @@ use Laravel\Reverb\Protocols\Pusher\Exceptions\RateLimitExceeded;
 use Ratchet\RFC6455\Messaging\Frame;
 use Ratchet\RFC6455\Messaging\FrameInterface;
 use Throwable;
+use WeakMap;
 
 class Server
 {
+    /**
+     * The message rate limiters, released along with their connections.
+     *
+     * @var WeakMap<Connection, RateLimiter>
+     */
+    protected WeakMap $rateLimiters;
+
     /**
      * Create a new server instance.
      */
     public function __construct(protected ChannelManager $channels, protected EventHandler $handler, protected ConnectionRegistry $connections)
     {
-        //
+        $this->rateLimiters = new WeakMap;
     }
 
     /**
@@ -171,7 +181,7 @@ class Server
 
         $config = $connection->app()->rateLimiting();
 
-        $limiter = new RateLimiter(app('cache')->store('array'));
+        $limiter = $this->rateLimiters[$connection] ??= new RateLimiter(new Repository(new ArrayStore));
 
         $key = 'reverb:message:'.$connection->id();
 
